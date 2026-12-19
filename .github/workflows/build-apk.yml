@@ -18,16 +18,20 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
-      - name: Inject API Keys into Build
+      - name: Inject API Keys
         run: |
-          echo "GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}" >> local.properties
-          echo "GROQ_API_KEY=${{ secrets.GROQ_API_KEY }}" >> local.properties
+          printf "GEMINI_API_KEY=%s\nGROQ_API_KEY=%s\n" "${{ secrets.GEMINI_API_KEY }}" "${{ secrets.GROQ_API_KEY }}" > local.properties
 
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --stacktrace --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
